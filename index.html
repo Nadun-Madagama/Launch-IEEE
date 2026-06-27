@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zeta-26 · Relic Ring Protocol Command</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- CONFIGURATION INGESTION WIZARD (OVERLAY) -->
+  <div id="ingestionOverlay" class="ingestion-overlay">
+    <div class="ingestion-card">
+      <div class="ingestion-title">ZETA-26 RELIC RING</div>
+      <div class="ingestion-desc">Initializing planetary communication network. Ingest a system configuration file to map coordinates, atmospheric refraction indexes, and tower rings.</div>
+      
+      <div id="dropZone" class="drop-zone">
+        <div class="drop-icon">📡</div>
+        <div class="drop-text">Drag & Drop universe-config.json here</div>
+        <div class="drop-subtext">or click to browse local files</div>
+        <input type="file" id="configFileInput" accept=".json" style="display: none;">
+      </div>
+      
+      <div id="ingestionError" class="error-message"></div>
+      
+      <div style="margin-top: 20px;">
+        <button id="bypassBtn" class="btn btn-secondary" style="width: 100%;">Use Default Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN TELEMETRY DASHBOARD -->
+  <header>
+    <div class="brand">
+      <div class="logo">ZETA-26</div>
+      <div class="badge">Relic Ring Protocol</div>
+    </div>
+    <div class="system-status">
+      <div class="status-indicator">
+        <div id="nodeStatusText" style="color: var(--text-muted);">0/0 Nodes Active</div>
+      </div>
+      <div class="status-indicator">
+        <div id="systemStatusDot" class="status-dot pulsing"></div>
+        <span id="systemStatusText" style="color: var(--green);">OFFLINE</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-container">
+    
+    <!-- LEFT PANEL: TRANSMISSION CONTROLS & PLANET STATUS -->
+    <div class="sidebar">
+      <!-- Section: Transmit Form -->
+      <div class="panel-header">
+        <div class="panel-title">Laser Transmission Control</div>
+      </div>
+      <div class="panel-body" style="border-bottom: 1px solid var(--border); flex: 0 0 auto;">
+        <div class="form-group">
+          <label for="originSelect">Origin Planet (TX)</label>
+          <select id="originSelect" disabled></select>
+        </div>
+        <div class="form-group">
+          <label for="destSelect">Destination Planet (RX)</label>
+          <select id="destSelect" disabled></select>
+        </div>
+        <div class="form-group">
+          <label for="msgPayload">Message Payload (ASCII)</label>
+          <textarea id="msgPayload" placeholder="Enter transmission packet payload..." disabled>Hello world</textarea>
+        </div>
+        <button id="transmitBtn" class="btn btn-primary" disabled>⚡ Transmit Quantum Pulse</button>
+      </div>
+
+      <!-- Section: Nodes Inventory -->
+      <div class="panel-header" style="background-color: var(--panel-light);">
+        <div class="panel-title">Telemetry Ring Nodes</div>
+      </div>
+      <div id="planetListContainer" class="panel-body planet-list">
+        <!-- Planet list populated dynamically -->
+      </div>
+    </div>
+
+    <!-- CENTER PANEL: INTERACTIVE UNIVERSE VISUALIZER -->
+    <div class="visualizer-container">
+      <canvas id="starfield" class="canvas-layer"></canvas>
+      <canvas id="universeCanvas" class="canvas-layer"></canvas>
+      
+      <!-- Canvas controls overlay -->
+      <div class="canvas-controls">
+        <button id="resetViewBtn" class="canvas-btn">⟳ Auto-Fit</button>
+        <button id="toggleLabelsBtn" class="canvas-btn active">🏷 Labels</button>
+        <button id="toggleGridBtn" class="canvas-btn active">🌐 Grid</button>
+      </div>
+      
+      <!-- Interactive Tooltip -->
+      <div id="canvasTooltip" class="canvas-tooltip" style="display: none; opacity: 0;"></div>
+    </div>
+
+    <!-- RIGHT PANEL: ANALYTICS & LOGGING TABS -->
+    <div class="sidebar right">
+      <div class="tabs-header">
+        <div class="tab-btn active" data-tab="telemetry">Telemetry Log</div>
+        <div class="tab-btn" data-tab="latency">Latency</div>
+        <div class="tab-btn" data-tab="hopPath">Hop Path</div>
+        <div class="tab-btn" data-tab="ref">Tech Specs</div>
+      </div>
+
+      <!-- Tab Content: Telemetry Log -->
+      <div id="tab-telemetry" class="tab-pane active">
+        <div class="terminal-container">
+          <div id="terminalClear" class="terminal-clear">CLEAR</div>
+          <div id="terminalOutput" class="terminal-output">
+            <!-- Terminal entries populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Latency Breakdown -->
+      <div id="tab-latency" class="tab-pane">
+        <div class="panel-body">
+          <div id="latencyContainer">
+            <div class="empty-state">
+              <div class="empty-icon">📡</div>
+              <div>No transmission telemetry found.<br>Send a packet to analyze latency breakdown.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Hop Path Analysis -->
+      <div id="tab-hopPath" class="tab-pane">
+        <div class="panel-body">
+          <div id="hopPathContainer">
+            <div class="empty-state">
+              <div class="empty-icon">🛸</div>
+              <div>No path computed.<br>Select origin and destination and click Transmit.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Technical References & Equations -->
+      <div id="tab-ref" class="tab-pane">
+        <div class="panel-body">
+          
+          <div class="reference-section">
+            <div class="reference-title">Speed & Time Formulas</div>
+            
+            <label>Void Distance ($L$)</label>
+            <div class="formula-card">
+              L = S &times; &radic;((x₂ - x₁)&sup2; + (y₂ - y₁)&sup2;) - (R₁ + h₁) - (R₂ + h₂)
+            </div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-top:-6px; margin-bottom:12px;">
+              S: Coord Scale | R: Radius | h: Atmos Thickness
+            </div>
+
+            <label>Void Travel Time ($T_v$)</label>
+            <div class="formula-card">
+              T_v = ((h₁ &times; n₁ + h₂ &times; n₂ + L) / C) &times; 1000 ms
+            </div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-top:-6px; margin-bottom:12px;">
+              n: Refraction Index | C: Speed of Light (km/s)
+            </div>
+
+            <label>Crust Fiber Transit ($T_p$)</label>
+            <div class="formula-card">
+              T_p = ((2&pi;r &times; s) / (N &times; f &times; C)) &times; 1000 + m &times; &Delta;t
+            </div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-top:-6px; margin-bottom:12px;">
+              r: Radius | s: Arc Segments | N: Towers | f: Speed Fraction | m: Towers Hit | &Delta;t: Tower Delay
+            </div>
+          </div>
+
+          <div class="reference-section">
+            <div class="reference-title">Protocol Constants</div>
+            <div class="ref-grid">
+              <div class="ref-item">
+                <div class="ref-label">Speed of Light</div>
+                <div id="constC" class="ref-val">---</div>
+              </div>
+              <div class="ref-item">
+                <div class="ref-label">Fiber Speed</div>
+                <div id="constF" class="ref-val">---</div>
+              </div>
+              <div class="ref-item">
+                <div class="ref-label">Tower Delay</div>
+                <div id="constDt" class="ref-val">---</div>
+              </div>
+              <div class="ref-item">
+                <div class="ref-label">Max Void Hop</div>
+                <div id="constLmax" class="ref-val">---</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reference-section" style="margin-top: 20px;">
+            <div class="reference-title">Implementation Specs</div>
+            <div style="font-size: 11px; line-height: 1.6; color: var(--text-muted);">
+              • <strong>Pathfinding:</strong> Dijkstra's Algorithm on Edge-Graph state space.<br>
+              • <strong>Base Encoding:</strong> Character ASCII bytes are converted to target base. The stream is serialized to binary, sent over void, and decoded back into ASCII decimal array at the receiver node.<br>
+              • <strong>Deduplication:</strong> In crust transit calculations, if the entry tower and exit tower are identical ($s=0$), the tower processing delay is incurred exactly once ($m=1$).
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
